@@ -43,28 +43,88 @@ input[type=range]{accent-color:var(--acc)}
 .pill{cursor:pointer;user-select:none}
 .pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px}
+
+.app{display:flex;min-height:100vh}
+main{flex:1;min-width:0}
+#side{width:276px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px;overflow-y:auto;position:sticky;top:0;height:100vh;box-sizing:border-box}
+#side h2{font-size:.95rem;font-weight:800;margin:18px 0 6px}
+#side button{width:100%;margin:3px 0;min-height:44px}
+#side .row{display:flex;gap:6px}#side .row button{flex:1}
+#side input[type=text]{width:100%;box-sizing:border-box;min-height:40px}
+.sbh{display:flex;align-items:center;justify-content:space-between}.sbh strong{font-size:1.15rem;font-weight:800}
+#sclose{display:none;width:44px!important}
+.sm{font-size:.82rem;color:var(--mute);margin:4px 0}
+.who{display:flex;align-items:center;gap:10px;margin:8px 0}
+#avatar{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.who strong{display:block;overflow-wrap:anywhere}
+#side .danger{color:var(--a)}
+#plist{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pi{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px}
+.pi.cur{border-color:var(--acc);background:rgba(214,40,57,.08)}
+#side .pi button.open{flex:1;margin:0;text-align:left;border:0;background:transparent;overflow:hidden;min-width:0}
+#side .pi button.open span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .pi button.open .sm{margin:0}
+#side .pi button.del{width:auto;min-width:44px;margin:0;border:0;background:transparent;color:var(--mute)}
+.top{display:none}
+#scrim{display:none}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;max-width:90vw;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(max-width:899px){
+  .top{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 12px}
+  .top button{min-width:44px}.top strong{font-weight:800}.top .lbl{margin-left:auto;color:var(--mute);font-size:.82rem}
+  #side{position:fixed;left:0;top:0;bottom:0;height:auto;z-index:40;max-width:86vw;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility 0s .2s;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+  body.menu #side{transform:none;visibility:visible;transition-delay:0s}
+  body.menu #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
+  #sclose{display:block}
+}
+@media(prefers-reduced-motion:reduce){#side,#toast{transition:none!important}}
+@media print{#side,.top,#scrim,#toast{display:none!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>Koreodans</h1>
-<p class="sub">Halk oyunları için sahne dizilimi aracı. Dansçıları sürükleyin, kare ekleyin, geçişi oynatın.</p>
-<div class="bar">
-  <span class="lbl">Proje</span>
-  <input type="text" id="pname" value="koreografi" maxlength="60" style="width:150px" aria-label="Proje adı">
-  <button id="newp">Yeni proje</button>
-  <button id="save">Kaydet</button>
-  <button id="load">Aç</button>
+<div class="top"><button id="menu" aria-label="Menüyü aç" aria-expanded="false" aria-controls="side">☰</button><strong>Koreodans</strong><span id="topst" class="lbl"></span></div>
+<div id="scrim"></div>
+<div class="app">
+<aside id="side" aria-label="Yan menü">
+  <div class="sbh"><strong>Koreodans</strong><button id="sclose" aria-label="Menüyü kapat">✕</button></div>
+  <section aria-label="Hesap">
+    <div id="acctNone"><p class="sm">Bulut kaydı kapalı. Projeleriniz bu cihazda saklanır.</p></div>
+    <div id="acctOut" hidden>
+      <button id="login" class="primary">Google ile giriş yap</button>
+      <p class="sm">Giriş yapmadan da kullanabilirsiniz. Giriş yapınca projeleriniz hesabınıza eşitlenir, internet olmadan da çalışmaya devam eder.</p>
+    </div>
+    <div id="acctIn" hidden>
+      <div class="who"><span id="avatar" aria-hidden="true"></span><div><strong id="uname"></strong><span id="uemail" class="sm"></span></div></div>
+      <div id="syncst" class="sm" role="status"></div>
+      <button id="loginAgain" hidden>Yeniden giriş yap</button>
+      <button id="syncnow">Şimdi eşitle</button>
+      <button id="logout">Çıkış yap</button>
+      <button id="delacct" class="danger">Hesabımı ve bulut verilerimi sil</button>
+    </div>
+  </section>
+  <h2>Projelerim</h2>
+  <button id="newp" class="primary">+ Yeni proje</button>
+  <ul id="plist"></ul>
+  <h2>Dosya</h2>
+  <label class="sm" for="pname">Proje adı</label>
+  <input type="text" id="pname" value="koreografi" maxlength="60">
+  <div class="row"><button id="save">Kaydet</button><button id="load">Aç</button></div>
   <input type="file" id="lfile" accept=".json,application/json" hidden>
   <button id="print">PDF / Yazdır</button>
   <button id="install" hidden>Uygulamayı yükle</button>
-  <span id="pmsg" class="lbl"></span>
-</div>
+  <span id="pmsg" class="sm"></span>
+  <h2>Sürüm</h2>
+  <div id="upd" hidden><button id="updbtn" class="primary">Yeni sürüm hazır, yenile</button></div>
+  <p class="sm">Koreodans <span id="ver"></span></p>
+</aside>
+<main>
+<h1>Koreodans</h1>
+<p class="sub">Halk oyunları için sahne dizilimi aracı. Dansçıları sürükleyin, kare ekleyin, geçişi oynatın.</p>
 <div class="bar" id="stagebar">
   <label class="chk">Sahne ölçüsü <select id="sahne"><option value="12x10">12 × 10 m (Minikler, Yıldızlar)</option><option value="16x12" selected>16 × 12 m (Gençler, Büyükler)</option><option value="ozel">Özel ölçü</option></select></label>
   <span id="ozel" hidden><label class="chk">Genişlik <input type="number" id="swi" min="6" max="40" step="0.5" style="width:64px"> m</label> <label class="chk">Derinlik <input type="number" id="sdi" min="4" max="30" step="0.5" style="width:64px"> m</label></span>
 </div>
-<div class="bar" id="meters" role="group" aria-label="Ölçü"><span class="lbl">Ölçü</span></div>
+<div class="bar" id="meters"><label class="chk">Ölçü <select id="meterSel"></select></label></div>
 <div class="bar" id="cbar" hidden>
   <label class="chk">Üst sayı (sayım adedi) <input type="number" id="cn" min="1" max="32" value="7" style="width:64px"></label>
   <label class="chk">Alt sayı <select id="cd"><option>2</option><option>4</option><option selected>8</option><option>16</option></select></label>
@@ -73,16 +133,7 @@ input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var
 
 <div class="bar">
   <span class="lbl">Dizilim</span>
-  <button data-p="circle">Çember</button>
-  <button data-p="half">Yarım çember</button>
-  <button data-p="line">Sıra</button>
-  <button data-p="two">İki sıra</button>
-  <button data-p="r4">Dörtlü sıra</button>
-  <button data-p="r5">Beşli sıra</button>
-  <button data-p="r6">Altılı sıra</button>
-  <button data-p="halay">Halay (açık yay)</button>
-  <button data-p="horon">Horon (sıkı çember)</button>
-  <button data-p="zeybek">Zeybek (aralıklı)</button>
+  <select id="presetSel" aria-label="Dizilim seç"><option value="">Seçiniz…</option><option value="circle">Çember</option><option value="half">Yarım çember</option><option value="line">Sıra</option><option value="two">İki sıra</option><option value="r4">Dörtlü sıra</option><option value="r5">Beşli sıra</option><option value="r6">Altılı sıra</option><option value="halay">Halay (açık yay)</option><option value="horon">Horon (sıkı çember)</option><option value="zeybek">Zeybek (aralıklı)</option></select>
   <button id="nearbtn" title="Bu karedeki dansçıları, önceki/sonraki kareye göre en kısa yola eşler">En yakına eşle</button>
   <label class="chk"><input type="checkbox" id="near" checked> Dizilim seçince en yakın yere geçsin</label>
   <span class="lbl" style="margin-left:8px">Dansçı</span>
@@ -129,7 +180,11 @@ input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var
 <p class="hint">Dansçının üzerine dokunup adını yazabilirsiniz. Kare = sahnenin bir anı. Bir kareyi düzenleyip yeni kare ekleyin, ardından dansçıları yeni yerlerine taşıyın. Müzik yükleyin, zaman çubuğunu istediğiniz ana getirip “Şimdiki zamanı ata” ile seçili kareyi o ana bağlayın. Oynat’a basınca kareler müzikle birlikte, atadığınız zamanlarda değişir. Müzik cihazınızdan çıkmaz, yalnızca bu sayfada çalınır. Çalışmanız bu tarayıcıda otomatik saklanır, Kaydet ile dosya olarak da indirebilirsiniz. Müzik dosyaya girmez, projeyi açınca yeniden seçin.</p>
 <div id="printArea"></div>
 </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
+<script src="supabase.js"></script>
 <script>
 (function(){
 var W=1.6,H=1,N=12,cur=0,playing=false,t0=0,drag=-1,T=0,off0=0,preview=false,buf=null,ac=null,src=null,names=[],sw=16,sd=12,MG=2,MB=1.2,cntv=null,walkv=null,ordI=0;
@@ -291,7 +346,7 @@ function sync(){
   document.getElementById('ft').value=frames[cur].t;document.getElementById('fd').value=frames[cur].d||'';seek.max=endT();
   document.getElementById('play').textContent=playing?'Durdur':'Oynat';
 }
-document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){if(playing||preview)return;pushUndo();placeSlots(toStage(presets[b.dataset.p](N)),true);draw()}});
+document.getElementById('presetSel').onchange=function(){var k=this.value;this.value='';if(!k||playing||preview||!presets[k])return;pushUndo();placeSlots(toStage(presets[k](N)),true);draw()};
 document.getElementById('nearbtn').onclick=function(){
   if(playing||preview)return;var f=frames[cur],od=ordOf(f),slots=od.map(function(k){return f.pos[k]}),refs=refsFor(f,false);
   if(!refs.length){pm('Eşlemek için önce başka bir kare olmalı');return}
@@ -315,7 +370,7 @@ var seek=document.getElementById('seek'),clock=document.getElementById('clock'),
 seek.oninput=function(){var v=+this.value;if(playing)startPlay(v);else{T=v;preview=true;draw()}};
 bpm.oninput=boff.oninput=function(){if(!playing)draw()};
 var METERS={'4/4':'2+2','5/4':'3+2','5/8':'3+2','6/4':'3+3','6/8':'3+3','7/4':'3+2+2','7/8':'3+2+2','7/16':'3+2+2','9/2':'2+2+2+3','9/4':'2+2+2+3','9/8':'2+2+2+3','9/16':'2+2+2+3','10/8':'3+2+2+3'};
-var M={n:4,g:[2,2]},pills=document.getElementById('pills'),grp=document.getElementById('grp'),mbar=document.getElementById('meters'),cbar=document.getElementById('cbar'),cn=document.getElementById('cn'),cd=document.getElementById('cd');
+var M={n:4,g:[2,2]},pills=document.getElementById('pills'),grp=document.getElementById('grp'),mbar=document.getElementById('meters'),msel=document.getElementById('meterSel'),cbar=document.getElementById('cbar'),cn=document.getElementById('cn'),cd=document.getElementById('cd');
 function parseGrp(n,s){var g=s.split('+').map(function(x){return parseInt(x,10)}).filter(function(x){return x>0}),sum=g.reduce(function(a,b){return a+b},0);return sum===n?g:[n]}
 function buildPills(){
   pills.innerHTML='';var st={},ac2=0;M.g.forEach(function(x){st[ac2]=1;ac2+=x});
@@ -332,11 +387,12 @@ function toggleStart(i){
 }
 function setMeter(k){
   cbar.hidden=true;M.n=parseInt(k.split('/')[0],10);curMeter=k;grp.value=METERS[k];document.getElementById('gmsg').textContent=GMSG;M.g=parseGrp(M.n,grp.value);
-  [].forEach.call(mbar.querySelectorAll('button'),function(b){b.classList.toggle('on',b.textContent===k)});
+  msel.value=k;
   buildPills();if(!playing)draw();
 }
 grp.oninput=function(){var s=grp.value.split('+').reduce(function(a,x){return a+(parseInt(x,10)||0)},0);document.getElementById('gmsg').textContent=s===M.n?GMSG:'Toplam '+M.n+' olmalı (şu an '+s+')';M.g=parseGrp(M.n,grp.value);buildPills()};
-Object.keys(METERS).forEach(function(k){var b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=function(){setMeter(k)};mbar.appendChild(b)});
+Object.keys(METERS).concat(['Özel']).forEach(function(k){var o=document.createElement('option');o.value=o.textContent=k;msel.appendChild(o)});
+msel.onchange=function(){if(this.value==='Özel'){var m=/^\d+\/(\d+)$/.exec(curMeter||'');setCustom(M.n,m?m[1]:cd.value,grp.value)}else setMeter(this.value)};
 document.getElementById('tdur').oninput=function(){document.getElementById('tdurv').textContent=(+this.value).toFixed(1).replace('.',',')+' sn';if(!playing&&preview)draw()};
 document.getElementById('tfull').onchange=function(){if(!playing&&preview)draw()};
 function autoGroup(n){if(n<=3)return String(n);var a=[];if(n%2){a.push(3);n-=3}while(n>0){a.push(2);n-=2}return a.join('+')}
@@ -345,12 +401,10 @@ function setCustom(n,d,g){
   M.n=n;curMeter='custom';cn.value=n;cd.value=d;
   grp.value=g||autoGroup(n);M.g=parseGrp(n,grp.value);
   document.getElementById('gmsg').textContent=GMSG;
-  [].forEach.call(mbar.querySelectorAll('button'),function(b){b.classList.toggle('on',b.textContent==='Özel')});
+  msel.value='Özel';
   cbar.hidden=false;buildPills();if(!playing)draw();
 }
-var cbtn=document.createElement('button');cbtn.className='chip';cbtn.textContent='Özel';
-cbtn.onclick=function(){var m=/^\d+\/(\d+)$/.exec(curMeter||'');setCustom(M.n,m?m[1]:cd.value,grp.value)};
-mbar.appendChild(cbtn);
+
 cn.onchange=cd.onchange=function(){if(curMeter==='custom')setCustom(cn.value,cd.value,'')};
 setMeter('4/4');
 var curMeter,asT,moved,sx,sy,editing=-1,nameDirty=false,undoStack=[],redoStack=[];
@@ -364,18 +418,15 @@ function updUndo(){document.getElementById('undo').disabled=!undoStack.length;do
 function undo(){if(playing||!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());updUndo()}
 function redo(){if(playing||!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());updUndo()}
 function newProject(){
-  var sn=snap();
+  flushNow();
   playing=false;stopSrc();buf=null;mname.textContent='';document.getElementById('mfile').value='';
   sw=16;sd=12;N=12;frames=[{pos:toStage(circle(N)),t:0}];names=[];cur=0;T=0;preview=false;editing=-1;nbar.hidden=true;
   pname.value='koreografi';bpm.value=120;boff.value=0;tdur.value=1.5;tdur.oninput();tfull.checked=false;loopEl.checked=false;
-  setMeter('4/4');setStageUI();sync();resize();pushUndo(sn);pm('Yeni proje açıldı. Geri al ile önceki çalışmanıza dönebilirsiniz.');
+  setMeter('4/4');setStageUI();sync();resize();
+  curId=null;try{localStorage.removeItem(CURK)}catch(e){}
+  undoStack=[];redoStack=[];updUndo();doAutosave();
 }
-var nb=document.getElementById('newp'),nt=null;
-nb.onclick=function(){
-  if(nb.dataset.arm){clearTimeout(nt);nb.dataset.arm='';nb.textContent='Yeni proje';newProject();return}
-  nb.dataset.arm='1';nb.textContent='Silinecek, onaylamak için tekrar basın';
-  nt=setTimeout(function(){nb.dataset.arm='';nb.textContent='Yeni proje'},4000);
-};
+document.getElementById('newp').onclick=function(){newProject();pm('Yeni proje açıldı. Öncekini Projelerim listesinden açabilirsiniz.');closeMenu()};
 document.getElementById('fd').onchange=function(){if(playing)return;var v=parseFloat(this.value);pushUndo();if(v>0)frames[cur].d=Math.min(60,v);else delete frames[cur].d;sync();draw()};
 function renderFrame(pos,ord){
   var ww=worldW(),wh=worldH(),w=1200,h=Math.round(w*wh/ww),c=document.createElement('canvas');c.width=w;c.height=h;
@@ -430,7 +481,7 @@ nin.onkeydown=function(e){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault
 document.getElementById('nok').onclick=closeName;
 document.getElementById('snames').onchange=function(){draw()};
 var pname=document.getElementById('pname'),pmsg=document.getElementById('pmsg'),tdur=document.getElementById('tdur'),tfull=document.getElementById('tfull'),loopEl=document.getElementById('loop');
-function pm(t){pmsg.textContent=t}
+var toastT;function pm(t){pmsg.textContent=t;var e=document.getElementById('toast');if(!t){e.classList.remove('on');return}e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3500)}
 function project(){
   return{app:'halay',v:2,stage:{w:sw,d:sd},name:pname.value,N:N,names:Array.from({length:N},function(x,i){return names[i]||''}),meter:curMeter,cn:+cn.value,cd:+cd.value,grp:grp.value,bpm:+bpm.value,boff:+boff.value,tdur:+tdur.value,tfull:tfull.checked,loop:loopEl.checked,
   near:document.getElementById('near').checked,frames:frames.map(function(f){return{t:f.t,d:f.d,ord:f.ord,pos:f.pos.map(function(p){return[Math.round(p.x*1000)/1000,Math.round(p.y*1000)/1000]})}})};
@@ -455,7 +506,10 @@ function applyProject(o){
   if(typeof o.grp==='string'){grp.value=o.grp;grp.oninput()}
   cur=0;T=frames[0].t;setStageUI();sync();resize();
 }
-function autosaveSoon(){clearTimeout(asT);asT=setTimeout(function(){try{localStorage.setItem('halay-proje',JSON.stringify(project()))}catch(e){}},500)}
+var asPending=false;
+function autosaveSoon(){clearTimeout(asT);asPending=true;asT=setTimeout(doAutosave,500)}
+function doAutosave(){asPending=false;var p=project(),str=JSON.stringify(p);try{localStorage.setItem('halay-proje',str)}catch(e){}upsertCur(p)}
+function flushNow(){if(asPending){clearTimeout(asT);doAutosave()}}
 document.getElementById('save').onclick=function(){
   var nm=(pname.value||'').replace(/[^\w\u00C0-\u024F\- ]+/g,'').trim()||'koreografi';
   try{
@@ -467,7 +521,7 @@ document.getElementById('save').onclick=function(){
 document.getElementById('load').onclick=function(){document.getElementById('lfile').click()};
 document.getElementById('lfile').onchange=function(){
   var f=this.files[0],inp=this;if(!f)return;
-  f.text().then(function(t){var o=JSON.parse(t),sn=snap();applyProject(o);pushUndo(sn);pm('Proje açıldı')}).catch(function(){pm('Dosya açılamadı. Koreodans ile kaydedilmiş bir .json seçin.')});
+  f.text().then(function(t){var o=JSON.parse(t);flushNow();applyProject(o);curId=null;undoStack=[];redoStack=[];updUndo();doAutosave();pm('Dosyadan yeni proje olarak açıldı')}).catch(function(){pm('Dosya açılamadı. Koreodans ile kaydedilmiş bir .json seçin.')});
   inp.value='';
 };
 document.getElementById('ft').onchange=function(){setT(+this.value)};
@@ -482,12 +536,227 @@ document.getElementById('mfile').onchange=function(){
 };
 document.getElementById('links').onchange=draw;
 window.addEventListener('resize',resize);
-try{var sv=localStorage.getItem('halay-proje');if(sv)applyProject(JSON.parse(sv))}catch(e){}
-sync();resize();
+/* ===== Yan bar, proje kütüphanesi, hesap ve bulut eşitleme ===== */
+var APP_VER='1.1.0',LIBK='koreodans-lib',CURK='koreodans-cur',USRK='koreodans-user';
+var $=function(id){return document.getElementById(id)};
+var lib=[],curId=null,user=null,sb=null,syncing=false,syncAgain=false,syncT=null,stState='';
+document.getElementById('ver').textContent=APP_VER;
+function loadLib(){try{lib=JSON.parse(localStorage.getItem(LIBK)||'[]');if(!Array.isArray(lib))lib=[]}catch(e){lib=[]}}
+function saveLib(){try{localStorage.setItem(LIBK,JSON.stringify(lib))}catch(e){pm('Cihaz deposu dolu, projeler kaydedilemedi')}}
+function uid(){return user?user.id:null}
+function find(id){for(var i=0;i<lib.length;i++)if(lib[i].id===id)return lib[i];return null}
+function mine(e){return !e.deleted&&(e.owner||null)===uid()}
+function newId(){
+  if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+  var b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  var h=Array.prototype.map.call(b,function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+function upsertCur(p){
+  var str=JSON.stringify(p),e=curId&&find(curId);
+  if(e&&!mine(e)){e=null;curId=null}
+  if(!e){curId=newId();lib.push({id:curId,name:p.name,updated:Date.now(),data:p,owner:uid(),dirty:true});}
+  else{if(e.name===p.name&&JSON.stringify(e.data)===str)return;e.data=p;e.name=p.name;e.updated=Date.now();e.dirty=true}
+  saveLib();try{localStorage.setItem(CURK,curId)}catch(x){}
+  renderList();syncSoon();
+}
+function loadEntry(e){
+  playing=false;
+  applyProject(e.data);curId=e.id;
+  var p=project();if(JSON.stringify(p)!==JSON.stringify(e.data)){e.data=p;saveLib()}
+  try{localStorage.setItem(CURK,curId);localStorage.setItem('halay-proje',JSON.stringify(p))}catch(x){}
+  undoStack=[];redoStack=[];updUndo();renderList();
+}
+function openProject(id){
+  var e=find(id);if(!e||!mine(e))return;
+  flushNow();if(curId===id){closeMenu();return}
+  try{loadEntry(e);pm('Proje açıldı: '+e.name)}catch(x){pm('Bu proje açılamadı')}
+  closeMenu();
+}
+function latestMine(){var m=lib.filter(mine).sort(function(a,b){return b.updated-a.updated});return m[0]||null}
+function openLatestOrNew(){var e=latestMine();if(e){try{loadEntry(e);return}catch(x){}}newProject()}
+var delArm=null;
+function deleteProject(id){
+  var e=find(id);if(!e)return;
+  clearTimeout(asT);asPending=false;
+  if(user&&e.rt){e.deleted=true;e.dirty=true}else lib.splice(lib.indexOf(e),1);
+  saveLib();
+  if(curId===id){curId=null;try{localStorage.removeItem(CURK)}catch(x){}openLatestOrNew()}
+  renderList();syncSoon();pm('Proje silindi');
+}
+function renderList(){
+  var ul=$('plist');ul.textContent='';
+  lib.filter(mine).sort(function(a,b){return b.updated-a.updated}).forEach(function(e){
+    var li=document.createElement('li');li.className='pi'+(e.id===curId?' cur':'');
+    var b=document.createElement('button');b.className='open';b.type='button';
+    var n=document.createElement('span');n.textContent=e.name||'koreografi';
+    var d=document.createElement('span');d.className='sm';
+    var st=user?(e.dirty?'Eşitlenmeyi bekliyor':'Bulutta'):'Bu cihazda';
+    d.textContent=new Date(e.updated).toLocaleDateString('tr-TR')+' · '+st;
+    b.appendChild(n);b.appendChild(d);b.onclick=function(){openProject(e.id)};
+    if(e.id===curId)b.setAttribute('aria-current','true');
+    var x=document.createElement('button');x.className='del';x.type='button';x.textContent='🗑';x.setAttribute('aria-label',(e.name||'Proje')+' projesini sil');
+    x.onclick=function(){
+      if(delArm===e.id){delArm=null;deleteProject(e.id);return}
+      delArm=e.id;x.textContent='Sil?';pm('Silmek için tekrar basın');
+      setTimeout(function(){if(delArm===e.id){delArm=null;x.textContent='🗑'}},4000);
+    };
+    li.appendChild(b);li.appendChild(x);ul.appendChild(li);
+  });
+}
+pname.oninput=autosaveSoon;
+
+/* --- menü --- */
+function openMenu(){document.body.classList.add('menu');$('menu').setAttribute('aria-expanded','true');$('sclose').focus()}
+function closeMenu(){if(!document.body.classList.contains('menu'))return;document.body.classList.remove('menu');$('menu').setAttribute('aria-expanded','false');$('menu').focus()}
+$('menu').onclick=openMenu;$('sclose').onclick=closeMenu;$('scrim').onclick=closeMenu;
+addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
+
+/* --- hesap arayüzü --- */
+function setSt(s,extra){
+  stState=s;var m={ok:'Eşitlendi',busy:'Eşitleniyor…',off:'Çevrimdışı. Bağlanınca eşitlenecek',err:'Eşitlenemedi. Tekrar denenecek',auth:'Oturum süresi doldu, yeniden giriş yapın'};
+  var t=m[s]||'';if(s==='ok'&&extra)t+=' · '+extra;
+  $('syncst').textContent=t;$('topst').textContent=user?(s==='ok'?'☁ Eşitlendi':s==='busy'?'☁ …':s==='off'?'Çevrimdışı':s==='auth'?'Giriş gerekli':s==='err'?'Eşitlenemedi':''):'';
+  $('loginAgain').hidden=s!=='auth';
+}
+function renderAcct(){
+  $('acctNone').hidden=!!sb;$('acctOut').hidden=!sb||!!user;$('acctIn').hidden=!user;
+  if(user){var nm=user.name||user.email||'Hesap';$('uname').textContent=nm;$('uemail').textContent=user.email&&user.email!==nm?user.email:'';$('avatar').textContent=(nm.trim().charAt(0)||'?').toUpperCase()}
+  else $('topst').textContent='';
+  renderList();
+}
+var cfg=window.KD_CONFIG||{};
+if(cfg.url&&cfg.key&&window.supabase&&window.supabase.createClient){
+  try{sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){sb=null}
+}
+function setUser(u){
+  if(!u)return;var m=u.user_metadata||{},first=!user||user.id!==u.id;
+  user={id:u.id,name:m.full_name||m.name||u.email||'',email:u.email||''};
+  try{localStorage.setItem(USRK,JSON.stringify(user))}catch(e){}
+  if(first){
+    lib.forEach(function(e){if(!e.deleted&&!e.owner){e.owner=user.id;e.dirty=true}});saveLib();
+    var ce=curId&&find(curId);if(ce&&!mine(ce)){curId=null;openLatestOrNew()}
+  }
+  renderAcct();setSt(navigator.onLine?'busy':'off');
+  if(first)setTimeout(doSync,0);
+}
+function clearUser(){
+  if(!user)return;flushNow();user=null;try{localStorage.removeItem(USRK)}catch(e){}
+  clearTimeout(syncT);curId=null;try{localStorage.removeItem(CURK)}catch(e){}
+  newProject();renderAcct();setSt('');
+}
+$('login').onclick=function(){
+  if(!sb)return;flushNow();
+  sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(function(r){if(r&&r.error)pm('Giriş başlatılamadı')}).catch(function(){pm('Giriş başlatılamadı. İnternet bağlantısını kontrol edin')});
+};
+$('loginAgain').onclick=$('login').onclick;
+$('logout').onclick=function(){flushNow();if(sb)sb.auth.signOut({scope:'local'}).catch(function(){});clearUser();closeMenu()};
+var dArm=false;
+$('delacct').onclick=function(){
+  var b=this;
+  if(!dArm){dArm=true;b.textContent='Emin misiniz? Tekrar basın';setTimeout(function(){dArm=false;b.textContent='Hesabımı ve bulut verilerimi sil'},5000);return}
+  dArm=false;b.textContent='Hesabımı ve bulut verilerimi sil';
+  if(!navigator.onLine){pm('Hesabı silmek için internet gerekir');return}
+  sb.rpc('delete_my_account').then(function(r){
+    if(r.error){pm('Hesap silinemedi. Daha sonra tekrar deneyin');return}
+    var id=uid();lib=lib.filter(function(e){return e.owner!==id});saveLib();
+    sb.auth.signOut({scope:'local'}).catch(function(){});clearUser();pm('Hesabınız ve bulut verileriniz silindi');
+  }).catch(function(){pm('Hesap silinemedi. Bağlantıyı kontrol edin')});
+};
+$('syncnow').onclick=function(){doSync()};
+
+/* --- eşitleme --- */
+function syncSoon(){if(!sb||!user)return;clearTimeout(syncT);syncT=setTimeout(doSync,4000)}
+function isAuthErr(e){return e&&(e.status===401||e.status===403||/jwt|token|auth/i.test(String(e.message||'')))}
+async function doSync(){
+  if(!sb||!user)return;
+  if(!navigator.onLine){setSt('off');return}
+  if(syncing){syncAgain=true;return}
+  syncing=true;setSt('busy');var me=user.id;
+  try{
+    flushNow();
+    var r=await sb.from('projects').select('id,name,data,updated_at');
+    if(r.error)throw r.error;
+    if(!user||user.id!==me)return;
+    flushNow();
+    var remote={},reloadCur=false;
+    r.data.forEach(function(x){remote[x.id]=x});
+    r.data.forEach(function(x){
+      var rt=Date.parse(x.updated_at),e=find(x.id);
+      if(!e){lib.push({id:x.id,name:x.name,updated:rt,data:x.data,owner:me,dirty:false,rt:rt});return}
+      if(e.owner!==me||e.deleted)return;
+      if(rt>(e.rt||0)){
+        if(e.dirty){lib.push({id:newId(),name:(e.name||'koreografi')+' (çakışma kopyası)',updated:Date.now(),data:e.data,owner:me,dirty:true})}
+        e.name=x.name;e.data=x.data;e.updated=rt;e.rt=rt;e.dirty=false;if(e.id===curId)reloadCur=true;
+      }
+    });
+    var gone=false;
+    lib=lib.filter(function(e){
+      if(e.owner===me&&!e.dirty&&!e.deleted&&e.rt&&!remote[e.id]){if(e.id===curId)gone=true;return false}
+      return true;
+    });
+    for(var i=0;i<lib.length;i++){
+      var e=lib[i];if(e.owner!==me||!e.dirty)continue;
+      if(e.deleted){
+        if(e.rt){var d=await sb.from('projects').delete().eq('id',e.id);if(d.error)throw d.error}
+        e.gone=true;
+      }else{
+        var u=e.updated,res=await sb.from('projects').upsert({id:e.id,name:String(e.name||'koreografi').slice(0,60),data:e.data,updated_at:new Date(u).toISOString()}).select('updated_at').single();
+        if(res.error)throw res.error;
+        e.rt=Date.parse(res.data.updated_at);if(e.updated===u)e.dirty=false;
+      }
+    }
+    lib=lib.filter(function(e){return !e.gone});
+    saveLib();
+    if(gone){curId=null;openLatestOrNew()}
+    else if(reloadCur){var ce=find(curId);if(ce){try{loadEntry(ce)}catch(x){}}}
+    renderList();
+    setSt('ok',new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+  }catch(err){
+    setSt(isAuthErr(err)?'auth':(navigator.onLine?'err':'off'));
+    if(!isAuthErr(err)&&navigator.onLine){clearTimeout(syncT);syncT=setTimeout(doSync,30000)}
+  }finally{
+    syncing=false;if(syncAgain){syncAgain=false;syncSoon()}
+  }
+}
+addEventListener('online',function(){doSync()});
+addEventListener('offline',function(){if(user)setSt('off')});
+document.addEventListener('visibilitychange',function(){if(document.hidden)flushNow();else if(user)syncSoon()});
+addEventListener('pagehide',flushNow);
+
+/* --- açılış --- */
+loadLib();
+try{user=JSON.parse(localStorage.getItem(USRK)||'null')}catch(e){user=null}
+if(!sb)user=null;
+(function(){
+  var cid=null,sv=null;try{cid=localStorage.getItem(CURK);sv=localStorage.getItem('halay-proje')}catch(e){}
+  var ce=cid&&find(cid),ok=false;
+  if(ce&&mine(ce)){try{loadEntry(ce);ok=true}catch(e){}}
+  if(!ok&&!latestMine()&&sv){try{applyProject(JSON.parse(sv));ok=true}catch(e){}}
+  if(!ok){var le=latestMine();if(le){try{loadEntry(le);ok=true}catch(e){}}}
+  sync();resize();
+  if(!curId)doAutosave();
+})();
+renderAcct();if(user)setSt(navigator.onLine?'busy':'off');
+if(sb){
+  sb.auth.onAuthStateChange(function(ev,session){
+    setTimeout(function(){
+      if(session&&session.user)setUser(session.user);
+      else if(ev==='SIGNED_OUT')clearUser();
+    },0);
+  });
+  setTimeout(function(){if(user)doSync()},800);
+}
+
 })();
 </script>
 <script>
-if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});
+if('serviceWorker' in navigator){
+  var hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtl){document.getElementById('upd').hidden=false;var m=document.getElementById('toast');m.textContent='Yeni sürüm hazır. Yan menüden yenileyin.';m.classList.add('on');setTimeout(function(){m.classList.remove('on')},5000)}});
+  addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){})})}).catch(function(){})});
+  document.getElementById('updbtn').onclick=function(){location.reload()};
+}
 var dp;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var b=document.getElementById('install');b.hidden=false;b.onclick=function(){dp.prompt();dp.userChoice.then(function(){b.hidden=true})}});
 </script>
 </body>
