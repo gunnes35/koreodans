@@ -72,6 +72,7 @@ main{flex:1;min-width:0}
 #scrim{display:none}
 dialog#guide,dialog#shareDlg{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:0;width:min(720px,94vw);max-height:90vh;overflow:hidden}
 dialog#guide[open],dialog#shareDlg[open]{display:flex;flex-direction:column}
+dialog#shareDlg .shrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 dialog#shareDlg h3{font-size:1rem;margin:14px 0 4px}
 dialog#shareDlg button.primary,dialog#shareDlg #shLink{min-height:44px}
 dialog#guide::backdrop,dialog#shareDlg::backdrop{background:rgba(0,0,0,.5)}
@@ -136,7 +137,7 @@ dialog#guide::backdrop,dialog#shareDlg::backdrop{background:rgba(0,0,0,.5)}
   <h2>Sürüm</h2>
   <div id="upd" hidden><button id="updbtn" class="primary">Yeni sürüm hazır, yenile</button></div>
   <p class="sm">Koreodans <span id="ver"></span></p>
-  <footer class="sfoot"><p>Program Sahibi: <strong>GÜNEŞ GÖRDÜK</strong></p><p>İletişim: <a href="mailto:koreodans@gmail.com">koreodans@gmail.com</a></p></footer>
+  <footer class="sfoot"><p>Programın her hakkı saklıdır. Yapımcı bu programı istediği gibi değiştirme hakkına sahiptir.</p><p>Program Sahibi: <strong>GÜNEŞ GÖRDÜK</strong></p><p>İletişim: <a href="mailto:koreodans@gmail.com">koreodans@gmail.com</a></p></footer>
 </aside>
 <main>
 <h1>Koreodans</h1>
@@ -219,7 +220,12 @@ dialog#guide::backdrop,dialog#shareDlg::backdrop{background:rgba(0,0,0,.5)}
 <h3>2. Bağlantı</h3>
 <p class="sm">Bağlantıyı açan kişide Koreodans açılır ve koreografi kendi listesine eklenir, düzenleyebilir. İnternet gerekir. Çok büyük koreografilerde bağlantı uzun olur, bu durumda dosya olarak paylaşın.</p>
 <button id="shLink" type="button">Bağlantı paylaş</button>
+<div class="shrow"><button id="shWa" type="button">WhatsApp</button><button id="shTg" type="button">Telegram</button><button id="shMail" type="button">E-posta</button></div>
 <input type="text" id="shUrl" readonly aria-label="Paylaşım bağlantısı" hidden style="width:100%;box-sizing:border-box;margin-top:8px">
+<h3>3. Video (Instagram, YouTube, Facebook)</h3>
+<p class="sm">Koreografiyi sahne görüntüsüyle bir video dosyasına çevirir. Müzik yüklediyseniz videoda müzik de olur. Hazırlanması koreografinin süresi kadar sürer. Bu sırada ekranı kapatmayın ve başka uygulamaya geçmeyin. Bitince paylaşma menüsünden Instagram, YouTube, Facebook, WhatsApp, Telegram, Drive ya da Gmail'i seçin.</p>
+<button id="shVid" type="button">Video hazırla ve paylaş</button> <button id="shVidX" type="button" hidden>İptal</button>
+<progress id="shProg" max="100" value="0" hidden style="width:100%;margin-top:8px"></progress>
 <p class="sm" id="shmsg" role="status"></p>
 <p class="sm">Müzik paylaşıma dahil değildir. Oynatıcıda alıcı kendi müziğini seçebilir.</p>
 </div>
@@ -417,7 +423,9 @@ draw();
 <li><b>Dosya olarak paylaş (önerilen):</b> Tek bir .html oynatıcı dosyası hazırlanır. Telefonda paylaşma menüsü açılır, WhatsApp veya e-postayı seçin. Bilgisayarda dosya indirilir, siz gönderirsiniz. Alıcı dosyayı açınca koreografiyi oynatır. İnternet ve Koreodans gerekmez, her telefon ve bilgisayarın tarayıcısında çalışır.</li>
 <li>Oynatıcıda Oynat/Durdur, zaman çubuğu, sayım, döngü ve isimleri gösterme vardır. Düzenleme yoktur.</li>
 <li><b>Bağlantı paylaş:</b> Bir internet bağlantısı oluşturur. Bağlantıyı açan kişide Koreodans açılır ve koreografi onun proje listesine “(paylaşılan)” adıyla eklenir. O kişi düzenleyebilir, sizin projeniz değişmez. İnternet gerekir.</li>
-<li>Müzik paylaşıma dahil değildir. Oynatıcıda alıcı kendi müzik dosyasını seçerek çalabilir.</li>
+<li><b>WhatsApp, Telegram, E-posta düğmeleri:</b> Bağlantıyı doğrudan o uygulamada gönderir.</li>
+<li><b>Video hazırla ve paylaş:</b> Koreografiyi sahne görüntülü bir videoya çevirir (müzik yüklediyseniz sesli). Süre koreografi kadar sürer, bu sırada ekranı kapatmayın ve başka uygulamaya geçmeyin. Bitince telefonun paylaşma menüsü açılır, oradan Instagram, YouTube, Facebook, WhatsApp, Telegram, Drive ya da Gmail'i seçersiniz. Bilgisayarda video indirilir.</li>
+<li>Müzik .html dosyasına ve bağlantıya dahil değildir. Oynatıcıda alıcı kendi müzik dosyasını seçerek çalabilir. Videoya ise yüklediğiniz müzik girer.</li>
 </ul>
 </details>
 
@@ -1024,6 +1032,80 @@ async function importShared(str){
   }catch(e){pm('Paylaşım bağlantısı açılamadı')}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
+
+/* --- bağlantı kısayolları ve video --- */
+async function getShareUrl(){flushNow();return location.origin+location.pathname+'#s='+await encodeShare()}
+function openExt(u){var w=window.open(u,'_blank','noopener');if(!w)location.href=u}
+$('shWa').onclick=async function(){try{openExt('https://wa.me/?text='+encodeURIComponent((pname.value||'Koreografi')+' - Koreodans koreografisi: '+await getShareUrl()))}catch(e){shMsg('Bağlantı hazırlanamadı')}};
+$('shTg').onclick=async function(){try{openExt('https://t.me/share/url?url='+encodeURIComponent(await getShareUrl())+'&text='+encodeURIComponent((pname.value||'Koreografi')+' - Koreodans'))}catch(e){shMsg('Bağlantı hazırlanamadı')}};
+$('shMail').onclick=async function(){try{var u=await getShareUrl();location.href='mailto:?subject='+encodeURIComponent((pname.value||'Koreografi')+' - Koreodans')+'&body='+encodeURIComponent('Koreografiyi açmak için bağlantı:\n\n'+u)}catch(e){shMsg('Bağlantı hazırlanamadı')}};
+function poseAt(t){
+  var i=0;while(i<frames.length-1&&t>=frames[i+1].t)i++;
+  var a=frames[i],b=frames[i+1];if(!b)return{i:i,p:a.pos};
+  var span=(b.t-a.t)||1,d=b.d>0?Math.min(span,b.d):(tfull.checked?span:Math.min(span,+tdur.value)),u=ease(Math.max(0,Math.min(1,(t-(b.t-d))/(d||1))));
+  return{i:i,p:a.pos.map(function(p,k){var q=b.pos[k];return{x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u}})};
+}
+function drawVideo(c,W,H,HD,t){
+  var s=W/worldW(),X=function(a){return(a+MG)*s},Y=function(a){return HD+(a+MG)*s},ps=poseAt(t),p=ps.p,i;
+  c.fillStyle='#0a1230';c.fillRect(0,0,W,H+HD);
+  c.fillStyle='#e8ecf6';c.font='700 '+Math.round(HD*.42)+'px sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText(pname.value||'Koreografi',16,HD/2);
+  var o=+boff.value||0,bt=Math.floor((t-o)*(+bpm.value||120)/60),k=((bt%M.n)+M.n)%M.n;
+  if(t>=o){var st=0,g0=false;M.g.forEach(function(x){if(st===k)g0=true;st+=x});c.textAlign='right';c.fillStyle=g0?'#f2b705':'#e8ecf6';c.font='800 '+Math.round(HD*.62)+'px sans-serif';c.fillText(k+1,W-16,HD/2)}
+  c.fillStyle='#1b2a52';c.fillRect(X(0),Y(0),sw*s,sd*s);
+  c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.beginPath();
+  for(i=1;i<sw;i++){c.moveTo(X(i),Y(0));c.lineTo(X(i),Y(sd))}for(i=1;i<sd;i++){c.moveTo(X(0),Y(i));c.lineTo(X(sw),Y(i))}c.stroke();
+  c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=2;c.strokeRect(X(0),Y(0),sw*s,sd*s);
+  c.fillStyle='rgba(255,255,255,.6)';c.font=Math.max(11,.42*s)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText('Seyirci',X(sw/2),Y(sd)+MB*s*.55);c.fillText('Kulis (sahne arkası)',X(sw/2),Y(-MG/2));
+  if(document.getElementById('links').checked){var fo=frames[Math.min(ps.i,frames.length-1)];drawLinks(c,ordOf(fo).map(function(q){return p[q]}),X,Y,'rgba(255,255,255,.4)',2)}
+  var r=Math.max(.45*s,7),sn=document.getElementById('snames').checked;
+  for(i=0;i<p.length;i++)dot(c,X(p[i].x),Y(p[i].y),r,i,'rgba(0,0,0,.35)',sn?names[i]:'','rgba(255,255,255,.92)');
+  c.fillStyle='rgba(255,255,255,.45)';c.font='600 '+Math.round(HD*.3)+'px sans-serif';c.textAlign='right';c.textBaseline='bottom';c.fillText('Koreodans',W-12,H+HD-8);
+}
+var vidBusy=false,vidCancel=false;
+function pickMime(){var L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(var i=0;i<L.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(L[i]))return L[i];return''}
+function makeVideo(onProg){
+  return new Promise(async function(resolve,reject){
+    try{
+      if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('nosupport');
+      var mime=pickMime(),W=720,H=Math.round(W*worldH()/worldW()/2)*2,HD=56,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H+HD;
+      var c=cv2.getContext('2d'),dur=buf?buf.duration:frames[frames.length-1].t+1.5,stream=cv2.captureStream(30),asrc=null;
+      if(buf){ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();var dest=ac.createMediaStreamDestination();asrc=ac.createBufferSource();asrc.buffer=buf;asrc.connect(dest);dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)})}
+      var rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2500000}:{}),chunks=[],t0,tm;
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+      rec.onstop=function(){clearInterval(tm);if(asrc){try{asrc.stop()}catch(e){}}
+        if(vidCancel){reject(new Error('cancel'));return}
+        resolve(new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]}))};
+      rec.onerror=function(){clearInterval(tm);reject(new Error('rec'))};
+      drawVideo(c,W,H,HD,0);rec.start(500);if(asrc)asrc.start();t0=performance.now();
+      tm=setInterval(function(){
+        var el=(performance.now()-t0)/1000;
+        if(vidCancel||el>=dur){clearInterval(tm);drawVideo(c,W,H,HD,Math.min(el,dur));setTimeout(function(){if(rec.state!=='inactive')rec.stop()},400);return}
+        drawVideo(c,W,H,HD,el);onProg(Math.round(el/dur*100),el,dur);
+      },33);
+    }catch(e){reject(e)}
+  });
+}
+$('shVidX').onclick=function(){vidCancel=true};
+$('shVid').onclick=async function(){
+  if(vidBusy)return;
+  if(playing){shMsg('Önce oynatmayı durdurun');return}
+  flushNow();vidBusy=true;vidCancel=false;var b=this,xb=$('shVidX'),pr=$('shProg');
+  b.disabled=true;xb.hidden=false;pr.hidden=false;pr.value=0;shMsg('Video kaydediliyor. Ekranı kapatmayın...');
+  try{
+    var blob=await makeVideo(function(pc,el,dur){pr.value=pc;$('shmsg').textContent='Kaydediliyor: %'+pc+' ('+Math.round(el)+' / '+Math.round(dur)+' sn). Ekranı kapatmayın.'});
+    var ext=blob.type==='video/mp4'?'mp4':'webm',name=safeName()+'.'+ext,file=new File([blob],name,{type:blob.type});
+    pr.hidden=true;
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:pname.value||'Koreografi'});shMsg('Paylaşıldı');return}catch(e){if(e&&e.name==='AbortError'){shMsg('Video hazır ama paylaşılmadı. Tekrar deneyebilirsiniz.');return}}
+    }
+    var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+    shMsg('Video indirildi ('+ext.toUpperCase()+'). Instagram, YouTube ya da Facebook\'a kendiniz yükleyebilirsiniz.'+(ext==='webm'?' Bu cihaz MP4 üretemedi, bazı uygulamalar WebM\'i kabul etmeyebilir.':''));
+  }catch(e){
+    shMsg(e&&e.message==='cancel'?'Video iptal edildi':e&&e.message==='nosupport'?'Bu tarayıcı video kaydını desteklemiyor. Chrome\'u güncelleyin.':'Video hazırlanamadı');
+  }finally{vidBusy=false;b.disabled=false;xb.hidden=true;pr.hidden=true}
+};
 $('menu').onclick=openMenu;$('sclose').onclick=closeMenu;$('scrim').onclick=closeMenu;
 addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
 
