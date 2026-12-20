@@ -168,7 +168,7 @@ dialog#guide::backdrop,dialog#shareDlg::backdrop{background:rgba(0,0,0,.5)}
   <label class="chk">Erkek <input type="number" id="ein" min="0" max="40" step="1" inputmode="numeric" style="width:60px" aria-label="Erkek dansçı sayısı"></label>
   <label class="chk">Kız rengi <input type="color" id="ckc" value="#d62839" aria-label="Kız dansçı rengi"></label>
   <label class="chk">Erkek rengi <input type="color" id="cec" value="#f2b705" aria-label="Erkek dansçı rengi"></label>
-  <label class="chk"><input type="checkbox" id="links" checked> El ele çizgisi</label>
+  <label class="chk"><input type="checkbox" id="links"> El ele çizgisi</label>
   <label class="chk"><input type="checkbox" id="snames" checked> İsimleri göster</label>
 </div>
 
@@ -769,7 +769,7 @@ function newProject(){
   flushNow();
   playing=false;stopSrc();buf=null;mname.textContent='';document.getElementById('mfile').value='';
   sel=-1;sw=16;sd=12;N=12;frames=[{pos:toStage(circle(N)),t:0}];names=[];gn=[];cur=0;T=0;preview=false;editing=-1;nbar.hidden=true;
-  pname.value='koreografi';bpm.value=120;boff.value=0;tdur.value=1.5;tdur.oninput();tfull.checked=false;loopEl.checked=false;
+  pname.value='koreografi';bpm.value=120;boff.value=0;tdur.value=1.5;tdur.oninput();tfull.checked=false;loopEl.checked=false;document.getElementById('links').checked=false;
   setMeter('4/4');setStageUI();sync();resize();
   curId=null;try{localStorage.removeItem(CURK)}catch(e){}
   undoStack=[];redoStack=[];updUndo();doAutosave();
