@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Halay – Halk Oyunları Koreografi Aracı</title>
+<title>Koreodans – Halk Oyunları Koreografi Aracı</title>
 <meta name="theme-color" content="#1b2a52">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -45,7 +45,7 @@ input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var
 </head>
 <body>
 <main>
-<h1>Halay</h1>
+<h1>Koreodans</h1>
 <p class="sub">Halk oyunları için sahne dizilimi aracı. Dansçıları sürükleyin, kare ekleyin, geçişi oynatın.</p>
 <div class="bar">
   <span class="lbl">Proje</span>
@@ -303,7 +303,7 @@ document.getElementById('save').onclick=function(){
 document.getElementById('load').onclick=function(){document.getElementById('lfile').click()};
 document.getElementById('lfile').onchange=function(){
   var f=this.files[0],inp=this;if(!f)return;
-  f.text().then(function(t){applyProject(JSON.parse(t));pm('Proje açıldı')}).catch(function(){pm('Dosya açılamadı. Halay ile kaydedilmiş bir .json seçin.')});
+  f.text().then(function(t){applyProject(JSON.parse(t));pm('Proje açıldı')}).catch(function(){pm('Dosya açılamadı. Koreodans ile kaydedilmiş bir .json seçin.')});
   inp.value='';
 };
 document.getElementById('ft').onchange=function(){setT(+this.value)};

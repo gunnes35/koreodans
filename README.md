@@ -1,4 +1,4 @@
-# Halay – Halk Oyunları Koreografi Aracı
+# Koreodans – Halk Oyunları Koreografi Aracı
 
 Halk oyunları ekipleri için ücretsiz, açık kaynaklı sahne dizilimi aracı. Dansçıları sahnede yerleştirir, kareler (formasyonlar) oluşturur, müzikle ve ölçüye göre senkron oynatırsınız. Tarayıcıda çalışır, telefona ve Windows'a uygulama olarak kurulabilir (PWA).
 
