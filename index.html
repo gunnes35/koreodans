@@ -50,6 +50,7 @@ input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var
 <div class="bar">
   <span class="lbl">Proje</span>
   <input type="text" id="pname" value="koreografi" maxlength="60" style="width:150px" aria-label="Proje adı">
+  <button id="newp">Yeni proje</button>
   <button id="save">Kaydet</button>
   <button id="load">Aç</button>
   <input type="file" id="lfile" accept=".json,application/json" hidden>
@@ -57,6 +58,10 @@ input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var
   <span id="pmsg" class="lbl"></span>
 </div>
 <div class="bar" id="meters" role="group" aria-label="Ölçü"><span class="lbl">Ölçü</span></div>
+<div class="bar" id="cbar" hidden>
+  <label class="chk">Üst sayı (sayım adedi) <input type="number" id="cn" min="1" max="32" value="7" style="width:64px"></label>
+  <label class="chk">Alt sayı <select id="cd"><option>2</option><option>4</option><option selected>8</option><option>16</option></select></label>
+</div>
 <div class="bar"><label class="chk">Gruplama <input type="text" id="grp" value="2+2" style="width:96px"></label><div id="pills" class="pills"></div><span id="gmsg" class="lbl"></span></div>
 
 <div class="bar">
@@ -76,6 +81,7 @@ input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var
   <label class="chk"><input type="checkbox" id="snames" checked> İsimleri göster</label>
 </div>
 
+<div class="bar"><button id="undo" disabled>↶ Geri al</button><button id="redo" disabled>↷ İleri al</button></div>
 <canvas id="stage" aria-label="Sahne"></canvas>
 <div class="bar" id="nbar" hidden>
   <span id="nlbl" class="lbl"></span>
@@ -161,7 +167,7 @@ function select(i){playing=false;stopSrc();preview=false;cur=i;T=frames[i].t;syn
 function setT(v){
   if(playing)return;
   var lo=cur>0?frames[cur-1].t:0,hi=cur<frames.length-1?frames[cur+1].t:1e9;
-  frames[cur].t=Math.round(Math.max(lo,Math.min(hi,v||0))*100)/100;sync();draw();
+  pushUndo();frames[cur].t=Math.round(Math.max(lo,Math.min(hi,v||0))*100)/100;sync();draw();
 }
 function draw(){
   var p=pose(),w=cv.width,h=cv.height,s=px*dpr;
@@ -200,7 +206,7 @@ cv.addEventListener('pointerdown',function(e){
   if(best>=0){drag=best;moved=false;sx=e.clientX;sy=e.clientY;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';draw()}
 });
 cv.addEventListener('pointermove',function(e){
-  if(drag<0)return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6)moved=true;if(!moved)return;var m=pt(e);
+  if(drag<0)return;if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){moved=true;pushUndo()}if(!moved)return;var m=pt(e);
   frames[cur].pos[drag]={x:Math.max(.03,Math.min(W-.03,m.x)),y:Math.max(.03,Math.min(H-.03,m.y))};draw();
 });
 function up(){var d=drag,mv=moved;drag=-1;cv.style.cursor='grab';draw();if(d>=0&&!mv&&!playing)editName(d)}
@@ -216,14 +222,14 @@ function sync(){
   document.getElementById('ft').value=frames[cur].t;seek.max=endT();
   document.getElementById('play').textContent=playing?'Durdur':'Oynat';
 }
-document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){if(playing||preview)return;frames[cur].pos=presets[b.dataset.p](N);draw()}});
-document.getElementById('plus').onclick=function(){if(N>=40)return;N++;frames.forEach(function(f){f.pos.push({x:.1+(N%10)*.02,y:.92})});sync();draw()};
-document.getElementById('minus').onclick=function(){if(N<=1)return;N--;names.length=Math.min(names.length,N);frames.forEach(function(f){f.pos.pop()});sync();draw()};
-document.getElementById('add').onclick=function(){
+document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){if(playing||preview)return;pushUndo();frames[cur].pos=presets[b.dataset.p](N);draw()}});
+document.getElementById('plus').onclick=function(){if(N>=40)return;pushUndo();N++;frames.forEach(function(f){f.pos.push({x:.1+(N%10)*.02,y:.92})});sync();draw()};
+document.getElementById('minus').onclick=function(){if(N<=1)return;pushUndo();N--;names.length=Math.min(names.length,N);frames.forEach(function(f){f.pos.pop()});sync();draw()};
+document.getElementById('add').onclick=function(){pushUndo();
   var c=frames[cur].pos.map(function(p){return{x:p.x,y:p.y}}),nx=frames[cur+1],t=frames[cur].t+(nx?(nx.t-frames[cur].t)/2:2);
   frames.splice(cur+1,0,{pos:c,t:Math.round(t*100)/100});select(cur+1);
 };
-document.getElementById('del').onclick=function(){if(frames.length<2)return;frames.splice(cur,1);select(Math.max(0,cur-1))};
+document.getElementById('del').onclick=function(){if(frames.length<2)return;pushUndo();frames.splice(cur,1);select(Math.max(0,cur-1))};
 document.getElementById('play').onclick=function(){
   if(playing){playing=false;stopSrc();preview=true;sync();draw();return}
   if(frames.length<2&&!buf)return;
@@ -233,8 +239,8 @@ document.getElementById('play').onclick=function(){
 var seek=document.getElementById('seek'),clock=document.getElementById('clock'),count=document.getElementById('count'),bpm=document.getElementById('bpm'),boff=document.getElementById('boff'),mname=document.getElementById('mname');
 seek.oninput=function(){var v=+this.value;if(playing)startPlay(v);else{T=v;preview=true;draw()}};
 bpm.oninput=boff.oninput=function(){if(!playing)draw()};
-var METERS={'4/4':'2+2','6/4':'3+3','6/8':'3+3','7/4':'3+2+2','7/8':'3+2+2','7/16':'3+2+2','9/2':'2+2+2+3','9/4':'2+2+2+3','9/8':'2+2+2+3','9/16':'2+2+2+3','10/8':'3+2+2+3'};
-var M={n:4,g:[2,2]},pills=document.getElementById('pills'),grp=document.getElementById('grp'),mbar=document.getElementById('meters');
+var METERS={'4/4':'2+2','5/4':'3+2','5/8':'3+2','6/4':'3+3','6/8':'3+3','7/4':'3+2+2','7/8':'3+2+2','7/16':'3+2+2','9/2':'2+2+2+3','9/4':'2+2+2+3','9/8':'2+2+2+3','9/16':'2+2+2+3','10/8':'3+2+2+3'};
+var M={n:4,g:[2,2]},pills=document.getElementById('pills'),grp=document.getElementById('grp'),mbar=document.getElementById('meters'),cbar=document.getElementById('cbar'),cn=document.getElementById('cn'),cd=document.getElementById('cd');
 function parseGrp(n,s){var g=s.split('+').map(function(x){return parseInt(x,10)}).filter(function(x){return x>0}),sum=g.reduce(function(a,b){return a+b},0);return sum===n?g:[n]}
 function buildPills(){
   pills.innerHTML='';var st={},ac2=0;M.g.forEach(function(x){st[ac2]=1;ac2+=x});
@@ -250,7 +256,7 @@ function toggleStart(i){
   grp.value=M.g.join('+');document.getElementById('gmsg').textContent=GMSG;buildPills();
 }
 function setMeter(k){
-  M.n=parseInt(k.split('/')[0],10);curMeter=k;grp.value=METERS[k];document.getElementById('gmsg').textContent=GMSG;M.g=parseGrp(M.n,grp.value);
+  cbar.hidden=true;M.n=parseInt(k.split('/')[0],10);curMeter=k;grp.value=METERS[k];document.getElementById('gmsg').textContent=GMSG;M.g=parseGrp(M.n,grp.value);
   [].forEach.call(mbar.querySelectorAll('button'),function(b){b.classList.toggle('on',b.textContent===k)});
   buildPills();if(!playing)draw();
 }
@@ -258,19 +264,61 @@ grp.oninput=function(){var s=grp.value.split('+').reduce(function(a,x){return a+
 Object.keys(METERS).forEach(function(k){var b=document.createElement('button');b.className='chip';b.textContent=k;b.onclick=function(){setMeter(k)};mbar.appendChild(b)});
 document.getElementById('tdur').oninput=function(){document.getElementById('tdurv').textContent=(+this.value).toFixed(1).replace('.',',')+' sn';if(!playing&&preview)draw()};
 document.getElementById('tfull').onchange=function(){if(!playing&&preview)draw()};
+function autoGroup(n){if(n<=3)return String(n);var a=[];if(n%2){a.push(3);n-=3}while(n>0){a.push(2);n-=2}return a.join('+')}
+function setCustom(n,d,g){
+  n=Math.max(1,Math.min(32,parseInt(n,10)||4));d=[2,4,8,16].indexOf(+d)>=0?+d:8;
+  M.n=n;curMeter='custom';cn.value=n;cd.value=d;
+  grp.value=g||autoGroup(n);M.g=parseGrp(n,grp.value);
+  document.getElementById('gmsg').textContent=GMSG;
+  [].forEach.call(mbar.querySelectorAll('button'),function(b){b.classList.toggle('on',b.textContent==='Özel')});
+  cbar.hidden=false;buildPills();if(!playing)draw();
+}
+var cbtn=document.createElement('button');cbtn.className='chip';cbtn.textContent='Özel';
+cbtn.onclick=function(){var m=/^\d+\/(\d+)$/.exec(curMeter||'');setCustom(M.n,m?m[1]:cd.value,grp.value)};
+mbar.appendChild(cbtn);
+cn.onchange=cd.onchange=function(){if(curMeter==='custom')setCustom(cn.value,cd.value,'')};
 setMeter('4/4');
-var curMeter,asT,moved,sx,sy,editing=-1;
+var curMeter,asT,moved,sx,sy,editing=-1,nameDirty=false,undoStack=[],redoStack=[];
+function snap(){return JSON.stringify({f:frames,N:N,n:Array.from({length:N},function(x,i){return names[i]||''}),c:cur})}
+function pushUndo(sn){undoStack.push(sn||snap());if(undoStack.length>100)undoStack.shift();redoStack=[];updUndo()}
+function restore(sn){
+  var o=JSON.parse(sn);frames=o.f;N=o.N;names=o.n;cur=Math.min(o.c,frames.length-1);
+  playing=false;stopSrc();preview=false;editing=-1;nbar.hidden=true;T=frames[cur].t;sync();draw();
+}
+function updUndo(){document.getElementById('undo').disabled=!undoStack.length;document.getElementById('redo').disabled=!redoStack.length}
+function undo(){if(playing||!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());updUndo()}
+function redo(){if(playing||!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());updUndo()}
+function newProject(){
+  var sn=snap();
+  playing=false;stopSrc();buf=null;mname.textContent='';document.getElementById('mfile').value='';
+  N=12;frames=[{pos:circle(N),t:0}];names=[];cur=0;T=0;preview=false;editing=-1;nbar.hidden=true;
+  pname.value='koreografi';bpm.value=120;boff.value=0;tdur.value=1.5;tdur.oninput();tfull.checked=false;loopEl.checked=false;
+  setMeter('4/4');sync();draw();pushUndo(sn);pm('Yeni proje açıldı. Geri al ile önceki çalışmanıza dönebilirsiniz.');
+}
+var nb=document.getElementById('newp'),nt=null;
+nb.onclick=function(){
+  if(nb.dataset.arm){clearTimeout(nt);nb.dataset.arm='';nb.textContent='Yeni proje';newProject();return}
+  nb.dataset.arm='1';nb.textContent='Silinecek, onaylamak için tekrar basın';
+  nt=setTimeout(function(){nb.dataset.arm='';nb.textContent='Yeni proje'},4000);
+};
+document.getElementById('undo').onclick=undo;document.getElementById('redo').onclick=redo;
+addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
+  if(!(e.ctrlKey||e.metaKey))return;var k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();redo()}
+});
+updUndo();
 var nbar=document.getElementById('nbar'),nin=document.getElementById('nin');
-function editName(i){editing=i;nbar.hidden=false;document.getElementById('nlbl').textContent='Dansçı '+(i+1)+' adı';nin.value=names[i]||'';draw();nin.focus();nin.select()}
+function editName(i){editing=i;nameDirty=false;nbar.hidden=false;document.getElementById('nlbl').textContent='Dansçı '+(i+1)+' adı';nin.value=names[i]||'';draw();nin.focus();nin.select()}
 function closeName(){editing=-1;nbar.hidden=true;draw()}
-nin.oninput=function(){if(editing>=0){names[editing]=nin.value;draw()}};
+nin.oninput=function(){if(editing>=0){if(!nameDirty){pushUndo();nameDirty=true}names[editing]=nin.value;draw()}};
 nin.onkeydown=function(e){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();closeName()}};
 document.getElementById('nok').onclick=closeName;
 document.getElementById('snames').onchange=function(){draw()};
 var pname=document.getElementById('pname'),pmsg=document.getElementById('pmsg'),tdur=document.getElementById('tdur'),tfull=document.getElementById('tfull'),loopEl=document.getElementById('loop');
 function pm(t){pmsg.textContent=t}
 function project(){
-  return{app:'halay',v:1,name:pname.value,N:N,names:Array.from({length:N},function(x,i){return names[i]||''}),meter:curMeter,grp:grp.value,bpm:+bpm.value,boff:+boff.value,tdur:+tdur.value,tfull:tfull.checked,loop:loopEl.checked,
+  return{app:'halay',v:1,name:pname.value,N:N,names:Array.from({length:N},function(x,i){return names[i]||''}),meter:curMeter,cn:+cn.value,cd:+cd.value,grp:grp.value,bpm:+bpm.value,boff:+boff.value,tdur:+tdur.value,tfull:tfull.checked,loop:loopEl.checked,
   frames:frames.map(function(f){return{t:f.t,pos:f.pos.map(function(p){return[Math.round(p.x*1000)/1000,Math.round(p.y*1000)/1000]})}})};
 }
 function applyProject(o){
@@ -287,7 +335,7 @@ function applyProject(o){
   bpm.value=Math.max(40,Math.min(240,+o.bpm||120));boff.value=+o.boff||0;
   tdur.value=Math.max(.2,Math.min(6,+o.tdur||1.5));tdur.oninput();tfull.checked=!!o.tfull;loopEl.checked=!!o.loop;
   playing=false;stopSrc();preview=false;
-  if(METERS[o.meter])setMeter(o.meter);
+  if(METERS[o.meter])setMeter(o.meter);else if(o.meter==='custom')setCustom(o.cn,o.cd,typeof o.grp==='string'?o.grp:'');
   if(typeof o.grp==='string'){grp.value=o.grp;grp.oninput()}
   cur=0;T=frames[0].t;sync();draw();
 }
@@ -303,7 +351,7 @@ document.getElementById('save').onclick=function(){
 document.getElementById('load').onclick=function(){document.getElementById('lfile').click()};
 document.getElementById('lfile').onchange=function(){
   var f=this.files[0],inp=this;if(!f)return;
-  f.text().then(function(t){applyProject(JSON.parse(t));pm('Proje açıldı')}).catch(function(){pm('Dosya açılamadı. Koreodans ile kaydedilmiş bir .json seçin.')});
+  f.text().then(function(t){var o=JSON.parse(t),sn=snap();applyProject(o);pushUndo(sn);pm('Proje açıldı')}).catch(function(){pm('Dosya açılamadı. Koreodans ile kaydedilmiş bir .json seçin.')});
   inp.value='';
 };
 document.getElementById('ft').onchange=function(){setT(+this.value)};
