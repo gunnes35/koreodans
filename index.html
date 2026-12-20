@@ -133,7 +133,7 @@ main{flex:1;min-width:0}
 
 <div class="bar">
   <span class="lbl">Dizilim</span>
-  <select id="presetSel" aria-label="Dizilim seç"><option value="">Seçiniz…</option><option value="circle">Çember</option><option value="half">Yarım çember</option><option value="line">Sıra</option><option value="two">İki sıra</option><option value="r4">Dörtlü sıra</option><option value="r5">Beşli sıra</option><option value="r6">Altılı sıra</option><option value="halay">Halay (açık yay)</option><option value="horon">Horon (sıkı çember)</option><option value="zeybek">Zeybek (aralıklı)</option></select>
+  <select id="presetSel" aria-label="Dizilim seç"><option value="">Dizilim seç…</option><option value="circle">Çember</option><option value="half">Yarım çember</option><option value="line">Sıra</option><option value="two">İki sıra</option><option value="r4">Dörtlü sıra</option><option value="r5">Beşli sıra</option><option value="r6">Altılı sıra</option><option value="halay">Halay (açık yay)</option><option value="horon">Horon (sıkı çember)</option><option value="zeybek">Zeybek (aralıklı)</option></select>
   <button id="nearbtn" title="Bu karedeki dansçıları, önceki/sonraki kareye göre en kısa yola eşler">En yakına eşle</button>
   <label class="chk"><input type="checkbox" id="near" checked> Dizilim seçince en yakın yere geçsin</label>
   <span class="lbl" style="margin-left:8px">Dansçı</span>
@@ -280,7 +280,7 @@ function hud(){
   var o=+boff.value||0,bt=Math.floor((T-o)*(+bpm.value||120)/60);
   var k=((bt%M.n)+M.n)%M.n;count.textContent=T<o?'–':k+1;markPills(T<o?-1:k);
 }
-function select(i){playing=false;stopSrc();preview=false;cur=i;T=frames[i].t;sync();draw()}
+function select(i){var pq=document.getElementById('presetSel');if(pq)pq.value='';playing=false;stopSrc();preview=false;cur=i;T=frames[i].t;sync();draw()}
 function setT(v){
   if(playing)return;
   var lo=cur>0?frames[cur-1].t:0,hi=cur<frames.length-1?frames[cur+1].t:1e9;
@@ -324,7 +324,7 @@ function draw(){
 }
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function pt(e){var b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*worldW()-MG,y:(e.clientY-b.top)/b.height*worldH()-MG}}
-cv.addEventListener('pointerdown',function(e){
+cv.addEventListener('pointerdown',function(e){document.getElementById('presetSel').value='';
   if(playing||preview)return;var m=pt(e),p=frames[cur].pos,best=-1,bd=.8;
   for(var i=0;i<p.length;i++){var d=dist(m,p[i]);if(d<bd){bd=d;best=i}}
   if(best>=0){drag=best;moved=false;sx=e.clientX;sy=e.clientY;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';draw()}
@@ -349,10 +349,9 @@ function sync(){
 (function(){var ps=document.getElementById('presetSel');
 function applyPreset(){var k=ps.value;if(!k)return;
   if(!presets[k]){ps.value='';return}
-  if(playing){pm('Oynatma sırasında dizilim değişmez. Önce durdurun.');setTimeout(function(){ps.value=''},0);return}
+  if(playing){pm('Oynatma sırasında dizilim değişmez. Önce durdurun.');ps.value='';return}
   if(preview){preview=false;T=frames[cur].t}
   pushUndo();placeSlots(toStage(presets[k](N)),true);sync();draw();pm('Dizilim uygulandı');
-  setTimeout(function(){ps.value=''},0);
 }
 ps.addEventListener('change',applyPreset);ps.addEventListener('input',applyPreset);})();
 document.getElementById('nearbtn').onclick=function(){
