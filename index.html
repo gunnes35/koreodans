@@ -346,7 +346,15 @@ function sync(){
   document.getElementById('ft').value=frames[cur].t;document.getElementById('fd').value=frames[cur].d||'';seek.max=endT();
   document.getElementById('play').textContent=playing?'Durdur':'Oynat';
 }
-document.getElementById('presetSel').onchange=function(){var k=this.value;this.value='';if(!k||playing||preview||!presets[k])return;pushUndo();placeSlots(toStage(presets[k](N)),true);draw()};
+(function(){var ps=document.getElementById('presetSel');
+function applyPreset(){var k=ps.value;if(!k)return;
+  if(!presets[k]){ps.value='';return}
+  if(playing){pm('Oynatma sırasında dizilim değişmez. Önce durdurun.');setTimeout(function(){ps.value=''},0);return}
+  if(preview){preview=false;T=frames[cur].t}
+  pushUndo();placeSlots(toStage(presets[k](N)),true);sync();draw();pm('Dizilim uygulandı');
+  setTimeout(function(){ps.value=''},0);
+}
+ps.addEventListener('change',applyPreset);ps.addEventListener('input',applyPreset);})();
 document.getElementById('nearbtn').onclick=function(){
   if(playing||preview)return;var f=frames[cur],od=ordOf(f),slots=od.map(function(k){return f.pos[k]}),refs=refsFor(f,false);
   if(!refs.length){pm('Eşlemek için önce başka bir kare olmalı');return}

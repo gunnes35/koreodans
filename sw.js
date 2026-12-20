@@ -1,4 +1,4 @@
-var C='koreodans-v10',A=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','supabase.js','config.js'];
+var C='koreodans-v11',A=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','supabase.js','config.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(C).then(function(c){return Promise.all(A.map(function(u){return c.add(u).catch(function(){})}))}));
   self.skipWaiting();
