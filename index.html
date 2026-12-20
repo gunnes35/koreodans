@@ -327,7 +327,7 @@ draw();
 
 <details><summary>3. Dansçı sayısı, kız ve erkek</summary>
 <ul>
-<li><b>− / + düğmeleri:</b> Dansçıyı tek tek azaltır veya artırır. Yeni dansçı sahnenin alt kenarına eklenir. En çok 40 dansçı olur.</li>
+<li><b>− / + düğmeleri:</b> Dansçıyı tek tek azaltır veya artırır. Yeni dansçılar sağ ve sol kulise dönüşümlü eklenir (eşit sayıda), sonra bir dizilim seçerek sahneye alırsınız. En çok 40 dansçı olur.</li>
 <li><b>Kız / Erkek kutuları:</b> Sayıları yazıp işlemi bitirince toplam dansçı sayısı kendiliğinden ayarlanır. Cinsler numaralar boyunca karışık dağıtılır.</li>
 <li><b>Tek dansçının cinsini değiştirmek:</b> Dansçıya bir kez dokunun, alttaki çubukta “Kız” veya “Erkek”i seçin.</li>
 <li><b>Sırayla kız-erkek yap:</b> Tüm dansçıları 1 kız, 2 erkek, 3 kız… diye sıfırlar.</li>
@@ -483,6 +483,11 @@ function conv(x,y,osw,osd){var k=Math.min(osw/W,osd/H)*.92;return{x:(x-W/2)*k+os
 function toStage(a){return a.map(function(q){return conv(q.x,q.y,sw,sd)})}
 function clampWorld(q,R){q.x=Math.max(-MG+R,Math.min(sw+MG-R,q.x));q.y=Math.max(-MG+R,Math.min(sd+MB-R,q.y))}
 function inStage(q){return q.x>=0&&q.x<=sw&&q.y>=0&&q.y<=sd}
+function wingPos(p){
+  var L=0,R=0,i;for(i=0;i<p.length;i++){if(p[i].x<0)L++;else if(p[i].x>sw)R++}
+  var left=L<=R,slot=left?L:R,per=Math.max(3,Math.floor((sd-1)/.9)),row=slot%per,col=Math.floor(slot/per);
+  return{x:left?-.7-col*.6:sw+.7+col*.6,y:Math.min(sd-.5,.8+row*.9)};
+}
 function ordOf(f){
   var o=f.ord,ok=!!o&&o.length===N,i;
   if(ok){var seen={};for(i=0;i<N;i++){if(!(o[i]>=0&&o[i]<N)||seen[o[i]]){ok=false;break}seen[o[i]]=1}}
@@ -696,7 +701,7 @@ document.getElementById('nearbtn').onclick=function(){
   pushUndo();var asg=assign(slots,refs,document.getElementById('gsw').checked?od.map(function(d){return gOf(d)}):null),np=[],o2=[];for(var i=0;i<slots.length;i++){np[i]=slots[asg[i]];o2[asg[i]]=i}
   f.pos=np;f.ord=o2;draw();pm('Dansçılar en yakın yerlerine eşlendi');
 };
-document.getElementById('plus').onclick=function(){if(N>=40)return;pushUndo();N++;frames.forEach(function(f){f.pos.push({x:1+(N%10)*.5,y:sd-.8});if(f.ord)f.ord.push(N-1)});sync();draw()};
+document.getElementById('plus').onclick=function(){if(N>=40)return;pushUndo();N++;frames.forEach(function(f){f.pos.push(wingPos(f.pos));if(f.ord)f.ord.push(N-1)});sync();draw()};
 document.getElementById('minus').onclick=function(){if(N<=1)return;pushUndo();N--;names.length=Math.min(names.length,N);gn.length=Math.min(gn.length,N);frames.forEach(function(f){f.pos.pop();if(f.ord)f.ord=f.ord.filter(function(x){return x<N})});sync();draw()};
 document.getElementById('add').onclick=function(){pushUndo();
   var L=frames[frames.length-1],c=L.pos.map(function(p){return{x:p.x,y:p.y}});
@@ -825,7 +830,7 @@ function setCounts(){
   k=Math.max(0,Math.min(40,Math.floor(+a.value)||0));e=Math.max(0,Math.min(40,Math.floor(+b.value)||0));
   if(k+e<1||k+e>40){pm(k+e<1?'En az 1 dansçı olmalı':'En fazla 40 dansçı olabilir');sync();return}
   var n=k+e;pushUndo();
-  while(N<n){N++;frames.forEach(function(f){f.pos.push({x:1+(N%10)*.5,y:sd-.8});if(f.ord)f.ord.push(N-1)})}
+  while(N<n){N++;frames.forEach(function(f){f.pos.push(wingPos(f.pos));if(f.ord)f.ord.push(N-1)})}
   while(N>n){N--;frames.forEach(function(f){f.pos.pop();if(f.ord)f.ord=f.ord.filter(function(x){return x<N})})}
   names.length=Math.min(names.length,N);gn=[];
   for(i=0;i<n;i++)gn.push(Math.floor((i+1)*e/n)-Math.floor(i*e/n));
