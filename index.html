@@ -369,7 +369,7 @@ draw();
 <details><summary>7. Kareler (sahnenin anları)</summary>
 <ul>
 <li>Kare, sahnenin bir anının fotoğrafıdır. Dansçılar kareden kareye yürür.</li>
-<li><b>+ Kare ekle (kopyala):</b> Seçili karenin aynısını bir sonraya ekler. Yeni karedeki dansçıları taşıyın.</li>
+<li><b>+ Kare ekle (kopyala):</b> Her zaman en sona, <b>son karenin</b> aynısını ekler ve o kareyi açar. Hangi kareyi seçmiş olursanız olun fark etmez. Yeni karedeki dansçıları taşıyın. Yeni karenin zamanı son kareden 2 saniye sonradır, “Bu karenin zamanı”ndan değiştirebilirsiniz.</li>
 <li><b>Kareyi sil:</b> Seçili kareyi siler (en az bir kare kalır).</li>
 <li><b>Kare 1, Kare 2…</b> düğmeleri: Düzenlemek istediğiniz kareyi seçer.</li>
 <li><b>Bu karenin zamanı:</b> Karenin müzikte kaçıncı saniyede geleceğini belirler. Zaman çubuğunu istediğiniz ana getirip <b>“Şimdiki zamanı ata”</b>ya basmak en kolayıdır.</li>
@@ -699,8 +699,8 @@ document.getElementById('nearbtn').onclick=function(){
 document.getElementById('plus').onclick=function(){if(N>=40)return;pushUndo();N++;frames.forEach(function(f){f.pos.push({x:1+(N%10)*.5,y:sd-.8});if(f.ord)f.ord.push(N-1)});sync();draw()};
 document.getElementById('minus').onclick=function(){if(N<=1)return;pushUndo();N--;names.length=Math.min(names.length,N);gn.length=Math.min(gn.length,N);frames.forEach(function(f){f.pos.pop();if(f.ord)f.ord=f.ord.filter(function(x){return x<N})});sync();draw()};
 document.getElementById('add').onclick=function(){pushUndo();
-  var c=frames[cur].pos.map(function(p){return{x:p.x,y:p.y}}),nx=frames[cur+1],t=frames[cur].t+(nx?(nx.t-frames[cur].t)/2:2);
-  frames.splice(cur+1,0,{pos:c,ord:frames[cur].ord?frames[cur].ord.slice():undefined,t:Math.round(t*100)/100});select(cur+1);
+  var L=frames[frames.length-1],c=L.pos.map(function(p){return{x:p.x,y:p.y}});
+  frames.push({pos:c,ord:L.ord?L.ord.slice():undefined,t:Math.round((L.t+2)*100)/100});select(frames.length-1);
 };
 document.getElementById('del').onclick=function(){if(frames.length<2)return;pushUndo();frames.splice(cur,1);select(Math.max(0,cur-1))};
 document.getElementById('play').onclick=function(){
