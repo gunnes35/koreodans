@@ -142,6 +142,10 @@ main{flex:1;min-width:0}
   <button id="minus" aria-label="Dansçı azalt">−</button>
   <strong id="n">12</strong>
   <button id="plus" aria-label="Dansçı artır">+</button>
+  <label class="chk">Kız <input type="number" id="kin" min="0" max="40" step="1" inputmode="numeric" style="width:60px" aria-label="Kız dansçı sayısı"></label>
+  <label class="chk">Erkek <input type="number" id="ein" min="0" max="40" step="1" inputmode="numeric" style="width:60px" aria-label="Erkek dansçı sayısı"></label>
+  <label class="chk">Kız rengi <input type="color" id="ckc" value="#d62839" aria-label="Kız dansçı rengi"></label>
+  <label class="chk">Erkek rengi <input type="color" id="cec" value="#f2b705" aria-label="Erkek dansçı rengi"></label>
   <label class="chk"><input type="checkbox" id="links" checked> El ele çizgisi</label>
   <label class="chk"><input type="checkbox" id="snames" checked> İsimleri göster</label>
 </div>
@@ -151,7 +155,7 @@ main{flex:1;min-width:0}
 <div class="bar" id="nbar" hidden>
   <span id="nlbl" class="lbl"></span>
   <input type="text" id="nin" maxlength="24" placeholder="İsim yaz" style="width:180px" aria-label="Dansçı adı">
-  <button id="gk" class="chip" type="button" aria-pressed="false">Kız (kırmızı)</button><button id="ge" class="chip" type="button" aria-pressed="false">Erkek (sarı)</button>
+  <button id="gk" class="chip" type="button" aria-pressed="false">Kız</button><button id="ge" class="chip" type="button" aria-pressed="false">Erkek</button>
   <button id="nok" class="primary">Tamam</button>
 </div>
 
@@ -190,7 +194,7 @@ main{flex:1;min-width:0}
 <script src="supabase.js"></script>
 <script>
 (function(){
-var W=1.6,H=1,N=12,cur=0,playing=false,t0=0,drag=-1,T=0,off0=0,preview=false,buf=null,ac=null,src=null,names=[],gn=[],sel=-1,lastTap={i:-1,t:0},tapT=0,sw=16,sd=12,MG=2,MB=1.2,cntv=null,walkv=null,ordI=0;
+var W=1.6,H=1,N=12,cur=0,playing=false,t0=0,drag=-1,T=0,off0=0,preview=false,buf=null,ac=null,src=null,names=[],gn=[],colK='#d62839',colE='#f2b705',sel=-1,lastTap={i:-1,t:0},tapT=0,sw=16,sd=12,MG=2,MB=1.2,cntv=null,walkv=null,ordI=0;
 var frames=[{pos:toStage(circle(N)),t:0}];
 var cv=document.getElementById('stage'),cx=cv.getContext('2d'),dpr=1,px=1;
 
@@ -222,6 +226,8 @@ function hungarian(a){
   }
   var ans=[];for(j=1;j<=n;j++)ans[pp[j]-1]=j-1;return ans;
 }
+function inkOn(h){var m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(h);if(!m)return'#fff';var l=(.299*parseInt(m[1],16)+.587*parseInt(m[2],16)+.114*parseInt(m[3],16))/255;return l>.6?'#1b1b1b':'#fff'}
+function okCol(h){return /^#[0-9a-f]{6}$/i.test(h)}
 function gOf(i){return gn[i]===1||gn[i]===0?gn[i]:i%2}
 function genSlots(kind,n){
   var par=[],i,G=0,sg=[];
@@ -323,9 +329,9 @@ function drawLinks(c,p,X,Y,col,lw){
   c.stroke();
 }
 function dot(c,x,y,r,i,ring,nm,nc){
-  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=gOf(i)?'#f2b705':'#d62839';c.fill();
+  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=gOf(i)?colE:colK;c.fill();
   c.lineWidth=Math.max(2,r*.14);c.strokeStyle=ring;c.stroke();
-  c.fillStyle=gOf(i)?'#1b1b1b':'#fff';c.font='600 '+(r*.95)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,y+1);
+  c.fillStyle=inkOn(gOf(i)?colE:colK);c.font='600 '+(r*.95)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,x,y+1);
   if(nm){c.fillStyle=nc;c.font='600 '+(r*.75)+'px sans-serif';c.textBaseline='top';c.fillText(nm,x,y+r+3)}
 }
 function cnt(p){var on=0;for(var i=0;i<p.length;i++)if(inStage(p[i]))on++;cntv=cntv||document.getElementById('cntv');cntv.textContent='Sahnede '+on+' · Kulis '+(p.length-on);
@@ -392,6 +398,8 @@ function sync(){
     b.onclick=function(){select(i)};box.appendChild(b);
   });
   document.getElementById('n').textContent=N;
+  (function(){var k=0,i,a=document.getElementById('kin'),b=document.getElementById('ein');for(i=0;i<N;i++)if(gOf(i)===0)k++;
+    if(document.activeElement!==a)a.value=k;if(document.activeElement!==b)b.value=N-k})();
   document.getElementById('ft').value=frames[cur].t;document.getElementById('fd').value=frames[cur].d||'';seek.max=endT();
   document.getElementById('play').textContent=playing?'Durdur':'Oynat';
 }
@@ -533,6 +541,21 @@ var nbar=document.getElementById('nbar'),nin=document.getElementById('nin');
 function editName(i){editing=i;nameDirty=false;nbar.hidden=false;document.getElementById('nlbl').textContent='Dansçı '+(i+1)+' adı';nin.value=names[i]||'';gbtn();draw();nin.focus();nin.select()}
 function gbtn(){var g=editing>=0?gOf(editing):-1;[['gk',0],['ge',1]].forEach(function(x){var b=document.getElementById(x[0]);b.classList.toggle('on',g===x[1]);b.setAttribute('aria-pressed',g===x[1])})}
 [['gk',0],['ge',1]].forEach(function(x){document.getElementById(x[0]).onclick=function(){if(editing<0||gOf(editing)===x[1])return;pushUndo();gn[editing]=x[1];gbtn();draw()}});
+function setCounts(){
+  if(playing)return;var a=document.getElementById('kin'),b=document.getElementById('ein'),i,k,e;
+  k=Math.max(0,Math.min(40,Math.floor(+a.value)||0));e=Math.max(0,Math.min(40,Math.floor(+b.value)||0));
+  if(k+e<1||k+e>40){pm(k+e<1?'En az 1 dansçı olmalı':'En fazla 40 dansçı olabilir');sync();return}
+  var n=k+e;pushUndo();
+  while(N<n){N++;frames.forEach(function(f){f.pos.push({x:1+(N%10)*.5,y:sd-.8});if(f.ord)f.ord.push(N-1)})}
+  while(N>n){N--;frames.forEach(function(f){f.pos.pop();if(f.ord)f.ord=f.ord.filter(function(x){return x<N})})}
+  names.length=Math.min(names.length,N);gn=[];
+  for(i=0;i<n;i++)gn.push(Math.floor((i+1)*e/n)-Math.floor(i*e/n));
+  sel=-1;sync();draw();pm('Kız '+k+', erkek '+e+' olarak ayarlandı');
+}
+function setCols(){var a=document.getElementById('ckc'),b=document.getElementById('cec');a.value=colK;b.value=colE}
+document.getElementById('ckc').oninput=function(){if(okCol(this.value)){colK=this.value;draw();autosaveSoon()}};
+document.getElementById('cec').oninput=function(){if(okCol(this.value)){colE=this.value;draw();autosaveSoon()}};
+document.getElementById('kin').onchange=document.getElementById('ein').onchange=setCounts;
 document.getElementById('gall').onclick=function(){if(playing)return;pushUndo();gn=[];draw();pm('Dansçılar sırayla kız-erkek yapıldı')};
 function closeName(){editing=-1;nbar.hidden=true;draw()}
 nin.oninput=function(){if(editing>=0){if(!nameDirty){pushUndo();nameDirty=true}names[editing]=nin.value;draw()}};
@@ -543,7 +566,7 @@ addEventListener('keydown',function(e){if(e.key==='Escape'&&sel>=0){sel=-1;draw(
 var pname=document.getElementById('pname'),pmsg=document.getElementById('pmsg'),tdur=document.getElementById('tdur'),tfull=document.getElementById('tfull'),loopEl=document.getElementById('loop');
 var toastT;function pm(t){pmsg.textContent=t;var e=document.getElementById('toast');if(!t){e.classList.remove('on');return}e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},3500)}
 function project(){
-  return{app:'halay',v:2,stage:{w:sw,d:sd},name:pname.value,N:N,names:Array.from({length:N},function(x,i){return names[i]||''}),g:Array.from({length:N},function(x,i){return gOf(i)}),gsw:document.getElementById('gsw').checked,meter:curMeter,cn:+cn.value,cd:+cd.value,grp:grp.value,bpm:+bpm.value,boff:+boff.value,tdur:+tdur.value,tfull:tfull.checked,loop:loopEl.checked,
+  return{app:'halay',v:2,stage:{w:sw,d:sd},name:pname.value,N:N,names:Array.from({length:N},function(x,i){return names[i]||''}),g:Array.from({length:N},function(x,i){return gOf(i)}),gsw:document.getElementById('gsw').checked,colK:colK,colE:colE,meter:curMeter,cn:+cn.value,cd:+cd.value,grp:grp.value,bpm:+bpm.value,boff:+boff.value,tdur:+tdur.value,tfull:tfull.checked,loop:loopEl.checked,
   near:document.getElementById('near').checked,frames:frames.map(function(f){return{t:f.t,d:f.d,ord:f.ord,pos:f.pos.map(function(p){return[Math.round(p.x*1000)/1000,Math.round(p.y*1000)/1000]})}})};
 }
 function applyProject(o){
@@ -555,7 +578,7 @@ function applyProject(o){
   });
   var n=fr[0].pos.length;
   if(n<1||n>40||fr.some(function(f){return f.pos.length!==n}))throw new Error('bad');
-  document.getElementById('near').checked=o.near!==false;document.getElementById('gsw').checked=o.gsw!==false;
+  document.getElementById('near').checked=o.near!==false;document.getElementById('gsw').checked=o.gsw!==false;colK=okCol(o.colK)?o.colK:'#d62839';colE=okCol(o.colE)?o.colE:'#f2b705';setCols();
   frames=fr;N=n;sw=osw;sd=osd;frames.forEach(function(f){f.pos.forEach(function(q){clampWorld(q,.45)})});
   names=Array.isArray(o.names)?o.names.slice(0,n).map(function(s){return String(s||'').slice(0,24)}):[];gn=Array.isArray(o.g)?o.g.slice(0,n).map(function(x){return x===1?1:0}):[];editing=-1;nbar.hidden=true;
   pname.value=String(o.name||'koreografi').slice(0,60);
